@@ -3,6 +3,7 @@ import { FC, useState } from "react";
 import { PopulationGraph } from "./PopulationGraph";
 import { Population } from "./Population.type";
 import { PopulationGrid } from "./PopulationGrid";
+import { PopulationMap } from "./PopulationMap";
 import { SelectDate } from "./SelectDate";
 
 type Props = {
@@ -89,10 +90,20 @@ export const ClientTopPage: FC<Props> = ({ populations }) => {
         <PopulationGrid populations={populations} selectDate={selectDate} />
       </section>
 
+      {/* Section III — Map */}
+      <section className="reveal reveal-4 py-14 md:py-20 border-b border-rule">
+        <SectionHeader
+          numeral="Ⅲ"
+          title="有田川町 地区別の人口マップ"
+          subtitle="地区ごとの人口と、選択期間の増減率を地図の濃淡で表示"
+        />
+        <PopulationMap populations={populations} selectDate={selectDate} />
+      </section>
+
       {/* Footer */}
       <footer className="pt-10 pb-4 text-xs text-ink-faint">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-display">
-          <span className="tracking-wider">出典　有田川町</span>
+          <span className="tracking-wider">出典　有田川町（人口）・e-Stat 令和2年国勢調査（地区の境界）</span>
           <a
             href="https://twitter.com/penpen_dev"
             className="hover:text-vermillion transition-colors tracking-wider"

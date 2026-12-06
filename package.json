@@ -22,6 +22,7 @@
     "eslint": "10.4.0",
     "eslint-config-next": "16.2.6",
     "iconv-lite": "^0.7.2",
+    "leaflet": "^1.9.4",
     "next": "16.2.6",
     "papaparse": "^5.5.3",
     "postcss": "8.5.14",
@@ -33,5 +34,9 @@
     "tailwindcss": "4.3.0",
     "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@9.5.0+sha512.140036830124618d624a2187b50d04289d5a087f326c9edfc0ccd733d76c4f52c3a313d4fc148794a2a9d81553016004e6742e8cf850670268a7387fc220c903"
+  "packageManager": "pnpm@9.5.0+sha512.140036830124618d624a2187b50d04289d5a087f326c9edfc0ccd733d76c4f52c3a313d4fc148794a2a9d81553016004e6742e8cf850670268a7387fc220c903",
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/leaflet": "^1.9.23"
+  }
 }
