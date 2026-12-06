@@ -161,9 +161,46 @@ export const PopulationMap: FC<{
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  // 全画面表示。Fullscreen API が使えないブラウザ（iPhone の Safari など）では、画面に固定した重ね表示で代わりにする
+  const fullscreenRef = useRef<HTMLDivElement>(null);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isOverlay, setIsOverlay] = useState(false);
+  const isExpanded = isNativeFullscreen || isOverlay;
+
+  useEffect(() => {
+    const onChange = () =>
+      setIsNativeFullscreen(document.fullscreenElement === fullscreenRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isOverlay) return;
+    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && setIsOverlay(false);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOverlay]);
+
+  const toggleFullscreen = () => {
+    const el = fullscreenRef.current;
+    if (!el) return;
+    if (isOverlay) return setIsOverlay(false);
+    if (document.fullscreenElement) return void document.exitFullscreen();
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => setIsOverlay(true));
+    } else {
+      setIsOverlay(true);
+    }
+  };
+
   useEffect(() => {
     mapRef.current?.invalidateSize();
-  }, [viewportWidth, ready]);
+  }, [viewportWidth, ready, isExpanded]);
 
   const scale = mode === "population" ? POPULATION_SCALE : CHANGE_SCALE;
   const buttonClass = (active: boolean) =>
@@ -172,7 +209,11 @@ export const PopulationMap: FC<{
     }`;
 
   return (
-    <div>
+    <div
+      ref={fullscreenRef}
+      className={isExpanded ? "flex flex-col bg-paper p-3 md:p-4" : undefined}
+      style={isOverlay ? { position: "fixed", inset: 0, zIndex: 1000 } : undefined}
+    >
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <button type="button" className={buttonClass(mode === "population")} onClick={() => setMode("population")}>
           人口（{toDate}）
@@ -194,17 +235,36 @@ export const PopulationMap: FC<{
         </span>
       </div>
       <div
-        ref={containerRef}
-        className="w-full h-[480px] md:h-[640px] border-y-2 border-ink isolate"
+        className={`relative ${isExpanded ? "flex-1 min-h-0" : "h-[480px] md:h-[640px]"}`}
         style={
-          viewportWidth === null
+          isExpanded || viewportWidth === null
             ? undefined
             : { width: viewportWidth, marginLeft: `calc(50% - ${viewportWidth / 2}px)` }
         }
-      />
-      <p className="mt-2 text-xs text-ink-faint">
-        地区にカーソルを合わせると人数が表示されます。「大薗」は境界データに区画がないため地図には表示されません。
-      </p>
+      >
+        {/* Leaflet がこの要素に自分のクラスを足すので、className は変えない */}
+        <div ref={containerRef} className="h-full w-full border-y-2 border-ink isolate" />
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-label={isExpanded ? "全画面表示を終了" : "地図を全画面で表示"}
+          title={isExpanded ? "全画面表示を終了" : "全画面で表示"}
+          className="absolute left-[10px] top-[84px] z-10 flex h-[34px] w-[34px] items-center justify-center rounded border-2 border-black/20 bg-white bg-clip-padding text-ink hover:bg-[#f4f4f4]"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            {isExpanded ? (
+              <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" />
+            ) : (
+              <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />
+            )}
+          </svg>
+        </button>
+      </div>
+      {!isExpanded && (
+        <p className="mt-2 text-xs text-ink-faint">
+          地区にカーソルを合わせると人数が表示されます。「大薗」は境界データに区画がないため地図には表示されません。
+        </p>
+      )}
     </div>
   );
 };
