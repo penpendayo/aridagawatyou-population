@@ -47,7 +47,7 @@ export const PopulationMap: FC<{
   );
   const fromDate = selectDate?.from ?? dateOfSurvey[0];
   const toDate = selectDate?.to ?? dateOfSurvey[dateOfSurvey.length - 1];
-  const [mode, setMode] = useState<Mode>("population");
+  const [mode, setMode] = useState<Mode>("change");
 
   const values = useMemo(() => {
     const byName = new Map<string, AreaValue>();
