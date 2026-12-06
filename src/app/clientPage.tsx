@@ -80,24 +80,24 @@ export const ClientTopPage: FC<Props> = ({ populations }) => {
         <PopulationGraph populations={populations} selectDate={selectDate} />
       </section>
 
-      {/* Section II — Regional */}
+      {/* Section II — Map */}
       <section className="reveal reveal-4 py-14 md:py-20 border-b border-rule">
         <SectionHeader
           numeral="Ⅱ"
-          title="有田川町 地区別の人口推移"
-          subtitle="町内各地区の選択期間における人口と増減を増減順で一覧表示"
-        />
-        <PopulationGrid populations={populations} selectDate={selectDate} />
-      </section>
-
-      {/* Section III — Map */}
-      <section className="reveal reveal-4 py-14 md:py-20 border-b border-rule">
-        <SectionHeader
-          numeral="Ⅲ"
           title="有田川町 地区別の人口マップ"
           subtitle="地区ごとの人口と、選択期間の増減率を地図の濃淡で表示"
         />
         <PopulationMap populations={populations} selectDate={selectDate} />
+      </section>
+
+      {/* Section III — Regional */}
+      <section className="reveal reveal-4 py-14 md:py-20 border-b border-rule">
+        <SectionHeader
+          numeral="Ⅲ"
+          title="有田川町 地区別の人口推移"
+          subtitle="町内各地区の選択期間における人口と増減を増減順で一覧表示"
+        />
+        <PopulationGrid populations={populations} selectDate={selectDate} />
       </section>
 
       {/* Footer */}
