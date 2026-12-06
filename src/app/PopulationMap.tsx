@@ -78,7 +78,7 @@ export const PopulationMap: FC<{
       const [L, geo] = await Promise.all([import("leaflet"), import("./aridagawa-oaza.geo.json")]);
       if (cancelled || !containerRef.current) return;
 
-      map = L.map(containerRef.current, { scrollWheelZoom: false, zoomSnap: 0.25 });
+      map = L.map(containerRef.current, { zoomSnap: 0.25 });
       mapRef.current = map;
       const baseLayers = {
         OpenStreetMap: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
