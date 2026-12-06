@@ -57,8 +57,9 @@ body {
   }
 }
 
+/* 終わったあとに transform を残さない（backwards）。残ると、中の position: fixed（地図の全画面表示）が画面ではなくこの要素に固定されてしまう */
 .reveal {
-  animation: fade-up 0.7s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation: fade-up 0.7s cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
 }
 
 .reveal-1 {
