@@ -63,6 +63,9 @@ export const PopulationMap: FC<{
 
   const containerRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<GeoJSONLayer | null>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  // 地図だけ画面幅いっぱいに広げる。100vw は縦スクロールバーの幅を含むので、実際に見えている幅を使う
+  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
   const stateRef = useRef({ values, mode, fromDate, toDate });
   stateRef.current = { values, mode, fromDate, toDate };
   const [ready, setReady] = useState(false);
@@ -76,6 +79,7 @@ export const PopulationMap: FC<{
       if (cancelled || !containerRef.current) return;
 
       map = L.map(containerRef.current, { scrollWheelZoom: false, zoomSnap: 0.25 });
+      mapRef.current = map;
       const baseLayers = {
         OpenStreetMap: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
@@ -128,6 +132,7 @@ export const PopulationMap: FC<{
     return () => {
       cancelled = true;
       layerRef.current = null;
+      mapRef.current = null;
       map?.remove();
     };
   }, []);
@@ -148,6 +153,17 @@ export const PopulationMap: FC<{
     };
     layer.setStyle(layer.options.style);
   }, [ready, mode, values]);
+
+  useEffect(() => {
+    const update = () => setViewportWidth(document.documentElement.clientWidth);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  useEffect(() => {
+    mapRef.current?.invalidateSize();
+  }, [viewportWidth, ready]);
 
   const scale = mode === "population" ? POPULATION_SCALE : CHANGE_SCALE;
   const buttonClass = (active: boolean) =>
@@ -177,7 +193,15 @@ export const PopulationMap: FC<{
           データなし
         </span>
       </div>
-      <div ref={containerRef} className="w-full h-[420px] md:h-[560px] border-y-2 border-ink isolate" />
+      <div
+        ref={containerRef}
+        className="w-full h-[480px] md:h-[640px] border-y-2 border-ink isolate"
+        style={
+          viewportWidth === null
+            ? undefined
+            : { width: viewportWidth, marginLeft: `calc(50% - ${viewportWidth / 2}px)` }
+        }
+      />
       <p className="mt-2 text-xs text-ink-faint">
         地区にカーソルを合わせると人数が表示されます。「大薗」は境界データに区画がないため地図には表示されません。
       </p>
