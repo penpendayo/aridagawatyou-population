@@ -102,6 +102,7 @@ export const SelectDate: FC<{
     <div className="flex items-baseline gap-3 md:gap-5 flex-wrap">
       <div className="min-w-[140px] flex-1">
         <Select
+          instanceId="select-date-from"
           options={fromOptions}
           value={allOptions[fromIndex]}
           styles={selectStyles}
@@ -119,6 +120,7 @@ export const SelectDate: FC<{
       <span className="text-ink-faint text-sm shrink-0">—</span>
       <div className="min-w-[140px] flex-1">
         <Select
+          instanceId="select-date-to"
           options={toOptions}
           value={allOptions[toIndex]}
           styles={selectStyles}
